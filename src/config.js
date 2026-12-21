@@ -16,7 +16,7 @@ export const BUCKETS = [
 ];
 
 // 推理强度选项（OpenAI 兼容 reasoning_effort）
-export const REASONING_EFFORTS = ['none', 'low', 'medium', 'high'];
+export const REASONING_EFFORTS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'];
 
 // 2bit 语义：0强拒绝/1弱拒绝/2弱接纳/3强接纳，初值1/2
 export const COUNTER_LABELS = {

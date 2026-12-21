@@ -7,7 +7,8 @@ let _rrSid = null;
 
 function isMissingSessionError(text) {
     const lower = String(text || '').toLowerCase();
-    return lower.includes('missingsessionid') || lower.includes('x-opencode-session');
+    return lower.includes('missingsessionid') || lower.includes('x-opencode-session')
+        || lower.includes('session_id_required') || lower.includes('commandcode-session-id');
 }
 
 function pickScore(x) {
@@ -119,7 +120,7 @@ export async function rerank(cfg, query, documents) {
         const txt = await r.text().catch(() => '');
         try { traceMod && tid && traceMod.finishTraceFail(tid, `HTTP ${r.status}: ${txt.slice(0, 800)}`, txt); } catch {}
         if (r.status === 400 && isMissingSessionError(txt)) {
-            throw new Error(`Rerank 400 MissingSessionID（缺 x-opencode-session）：${txt.slice(0, 300)}。请更新后端到最新版（需转发该请求头）`);
+            throw new Error(`Rerank 400 MissingSessionID（缺 x-opencode-session 或 CommandCode-Session-Id）：${txt.slice(0, 300)}。请更新后端到最新版（需转发该请求头）`);
         }
         throw new Error(`Rerank ${r.status}: ${txt.slice(0, 300) || '无返回体'}（已透出云端原文，非欠费问题请按此排查）`);
     }

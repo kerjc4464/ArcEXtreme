@@ -90,7 +90,8 @@ function resolveOpencodeSessionId(opts = {}) {
 }
 function isMissingSessionError(text) {
     const lower = String(text || '').toLowerCase();
-    return lower.includes('missingsessionid') || lower.includes('x-opencode-session');
+    return lower.includes('missingsessionid') || lower.includes('x-opencode-session')
+        || lower.includes('session_id_required') || lower.includes('commandcode-session-id');
 }
 
 /**
@@ -229,7 +230,7 @@ export async function chatCompletion(cfg, messages, opts = {}) {
                     const tm = traceMod || getTraceSync();
                     try { tm.finishTraceFail(traceId, txt.slice(0, 800), txt); } catch {}
                 }
-                throw new Error(`LLM 400 MissingSessionID（缺 x-opencode-session）：${txt.slice(0, 400)}。已跳过参数降级，请检查后端是否已更新（需转发该请求头）。`);
+                throw new Error(`LLM 400 MissingSessionID（缺 x-opencode-session 或 CommandCode-Session-Id）：${txt.slice(0, 400)}。已跳过参数降级，请检查后端是否已更新（需转发该请求头）。`);
             }
             const lower = txt.toLowerCase();
             const needsRetry =
@@ -275,7 +276,7 @@ export async function chatCompletion(cfg, messages, opts = {}) {
                             const tm = traceMod || getTraceSync();
                             try { tm.finishTraceFail(traceId, t2.slice(0, 800), t2); } catch {}
                         }
-                        throw new Error(`LLM 400 MissingSessionID（缺 x-opencode-session）：${t2.slice(0, 400)}。已跳过参数降级，请检查后端是否已更新（需转发该请求头）。`);
+                        throw new Error(`LLM 400 MissingSessionID（缺 x-opencode-session 或 CommandCode-Session-Id）：${t2.slice(0, 400)}。已跳过参数降级，请检查后端是否已更新（需转发该请求头）。`);
                     }
                     if (r2.status !== 400 || (!t2.toLowerCase().includes('unknown') && !t2.toLowerCase().includes('unsupported'))) {
                         if (traceId) {
